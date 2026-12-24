@@ -1,0 +1,8 @@
+# Only needed for tools/selftest_workspace.js
+node_modules/
+package-lock.json
+
+# Python housekeeping
+__pycache__/
+*.pyc
+.DS_Store
