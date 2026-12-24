@@ -188,3 +188,6 @@ button.ws-file:hover { background: var(--accent-soft); }
   .ws-cols, .ws-commits { flex-direction: column; align-items: stretch; }
   .ws-arrow { align-self: flex-start; }
 }
+
+/* Copyright line at the foot of the page */
+.site-footer { padding: 10px 16px; text-align: center; font-size: 12px; color: #6b7280; border-top: 1px solid var(--line); background: var(--panel); position: relative; z-index: 1; }

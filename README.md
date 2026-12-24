@@ -149,3 +149,7 @@ does not. Commit `lessons.json` along with your changes.
 | `lessons.json` | Generated from `lessons_src/` by `tools/build.py` |
 | `tools/` | `build.py`, `selftest.py`, `selftest_workspace.js`, `verify_code.py` |
 | `package.json` | Only for `tools/selftest_workspace.js` |
+
+## Licence
+
+All rights reserved. See [LICENSE](LICENSE). Third-party components keep their own licences.
