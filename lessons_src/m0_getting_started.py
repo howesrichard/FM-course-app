@@ -5,15 +5,20 @@ MODULE = module(
     """
 This app is the preparation for the Financial Modelling course. Finish it before Day 1: the
 course starts where the app stops. Everything runs in this page, so there is nothing to
-install and no account to create.
+install, and the app itself needs no account.
+
+**One thing cannot wait until you have finished.** The course uses GitHub from the first hour
+of Day 1. Create a GitHub account with your university email address and apply for GitHub's
+student benefits today, because GitHub's approval can take days. The steps are under "Before
+Day 1" in the course README and in your instructor's first email.
 
 We use Python for financial modelling because it automates repetitive work, handles large sets
 of data, has strong numerical libraries, and leaves a record of every step that someone else
 can run again. This module gets you writing your first lines of it.
 
 When you have finished all nine modules, open **My progress** (top right), enter your name,
-and send your name and the completion code shown there to your instructor before Day 1; the
-page tells you where. Your progress is kept in this browser on this device, so do the whole app
+and send your name and the completion code shown there to your instructor before Day 1, with
+the rest of your confirmation; the page tells you where and what. Your progress is kept in this browser on this device, so do the whole app
 in the same browser.
 """,
     [

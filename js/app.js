@@ -527,11 +527,16 @@ function renderProgress() {
           "It changes each time you complete another module."),
         modulesDone === modules.length
           ? el("p", {}, el("strong", {}, "You have finished the pre-work. "),
-              "Email your name, exactly as typed above, and this code to ",
-              el("a", { href: `mailto:${SEND_TO}?subject=${encodeURIComponent("FM pre-work completion code")}&body=${encodeURIComponent(`Name: ${name}\nCode: ${code}`)}` }, SEND_TO),
-              " before Day 1. One more thing to do before then: create a free GitHub account at ",
-              el("a", { href: "https://github.com/signup", target: "_blank", rel: "noopener" }, "github.com/signup"),
-              ". You did not need one for this app, but you will from the first hour of Day 1.")
+              "Email your confirmation to ",
+              el("a", { href: `mailto:${SEND_TO}?subject=${encodeURIComponent("FM pre-work confirmation")}&body=${encodeURIComponent(`Name as typed in the app: ${name}\nCompletion code: ${code}\nGitHub username: \nStudent benefits approved (yes or no): \nCodespace opened (yes or no): `)}` }, SEND_TO),
+              " before Day 1. It has five lines: your name, exactly as typed above; this code; your GitHub username; " +
+              "whether GitHub has approved your student benefits; and whether your Codespace opened. " +
+              "The link fills in the first two.",
+              el("br"), el("br"),
+              "By now you should also have a GitHub account, an application for GitHub's student benefits, " +
+              "and a Codespace that you have opened once. If any of these is missing, do it today: the steps are " +
+              "under \"Before Day 1\" in the course README and in your instructor's emails. " +
+              "You did not need an account for this app, but you will from the first hour of Day 1.")
           : el("p", { class: "small" }, `When all ${modules.length} modules are done, this page will tell you where to send the code.`));
     }
   };
