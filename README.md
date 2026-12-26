@@ -30,6 +30,14 @@ never sends a student there.
 Everything runs inside the student's browser, so there is nothing to install and no server to
 run. The app is a folder of static files.
 
+## The objects app, for Day 3
+
+The folder [`objects/`](objects/README.md) holds a second, separate app, used in class on Day 3:
+<https://howesrichard.github.io/FM-course-app/objects/>. It introduces classes and objects, first
+with animals on a stage and then with the course's bank bill, bond and portfolio classes. It is
+not part of the pre-work, has no completion code, and nothing in the rest of this README applies
+to it. See its own README.
+
 ## Trying it on your own machine
 
 The app must be served over http, from this repository's top folder; opening `index.html` by double-clicking won't work.
@@ -149,6 +157,7 @@ does not. Commit `lessons.json` along with your changes.
 | `lessons.json` | Generated from `lessons_src/` by `tools/build.py` |
 | `tools/` | `build.py`, `selftest.py`, `selftest_workspace.js`, `verify_code.py` |
 | `package.json` | Only for `tools/selftest_workspace.js` |
+| `objects/` | The objects app for Day 3, a separate app with its own README |
 
 ## Licence
 
