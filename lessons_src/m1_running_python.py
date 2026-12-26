@@ -5,7 +5,7 @@ MODULE = module(
     """
 Python is an *interpreted* language: there is nothing to build first; a program called the
 Python interpreter reads your instructions one at a time and carries them out. There are
-two basic ways of running it, at the interactive prompt and from a `.py` file.
+three ways of running it: at the interactive prompt, from a `.py` file and in a notebook.
 This module is about what happens when your code runs, and what to do when it doesn't.
 """,
     [
@@ -77,7 +77,8 @@ Fix one, run it again, then read the next error.
                     hints=["Text needs a quote at both ends.", "Every opening bracket needs a closing bracket."]),
         ]),
         concept("script", "Interactive prompt versus script", """
-There are two basic ways to run Python.
+There are three ways to run Python. You can try the first two in this app; the third comes on
+Day 1.
 
 At the **interactive prompt** (`>>>`) you type one line and Python immediately shows its value:
 
@@ -90,8 +91,10 @@ In a **script**, a `.py` file run by typing `python example.py` in the terminal 
 its own module later), Python runs all the lines but only shows what you explicitly
 `print()`. A line such as `2 + 3` is calculated and then thrown away.
 
-The code box in this app behaves like a script. So does most of the code you will write in
-this course.
+In a **notebook**, where most of this course happens, code sits in small blocks called cells.
+Running a cell shows whatever you `print()`, and also the value of the cell's last line.
+
+The code box in this app behaves like a script, so `print()` anything you want to see.
 """, [
             problem("silent", "Make the script speak", """
 Run this script: it prints nothing, because the results are never printed. Change it so it

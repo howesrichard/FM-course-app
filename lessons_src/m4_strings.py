@@ -221,17 +221,6 @@ table = {"buy": "Increase position", "strong buy": "Increase position", "hold": 
 expect_var("action", table.get(given["rating"], "Review manually"), str)
 """,
                     hints=['Start with `if rating == "buy" or rating == "strong buy":`.', "Use `elif` for hold and sell, and a final `else` for everything else."]),
-            problem("direction", "Up, down or unchanged", """
-Given yesterday's and today's closing prices, print `up`, `down` or `unchanged`.
-""",
-                    setup="yesterday = 101.5\ntoday = 103.0",
-                    variants=["yesterday = 50.0\ntoday = 49.0", "yesterday = 7.0\ntoday = 7.0"],
-                    solution='if today > yesterday:\n    print("up")\nelif today < yesterday:\n    print("down")\nelse:\n    print("unchanged")',
-                    check="""
-t, y = given["today"], given["yesterday"]
-expect_output("up" if t > y else "down" if t < y else "unchanged")
-""",
-                    hints=["Three outcomes need `if`, `elif` and `else`."]),
         ]),
         concept("methods", "Common string methods", """
 Strings come with built-in **methods**: functions you call with a dot after the string.
@@ -323,14 +312,13 @@ expect_var("name_length", len(c), int)
 """,
                     hints=["The first character is at position 0 and the last at position -1."]),
             problem("date", "Take a date apart", """
-`trade_date` is a string in the form `YYYY-MM-DD`. Use slicing to create `year`, `month` and
-`day` as **integers**.
+`trade_date` is a string in the form `YYYY-MM-DD`. Create `year`, `month` and `day` as
+**integers**. Slicing works well here, but any correct method passes.
 """,
                     setup='trade_date = "2024-06-28"',
                     variants=['trade_date = "1999-12-01"'],
                     solution="year = int(trade_date[:4])\nmonth = int(trade_date[5:7])\nday = int(trade_date[8:])",
                     check="""
-expect(not calls("split"), "`split` would work, but this problem is practising slicing: use `trade_date[:4]` and so on.")
 y, m, d = (int(x) for x in given["trade_date"].split("-"))
 expect_var("year", y, int)
 expect_var("month", m, int)
@@ -338,41 +326,12 @@ expect_var("day", d, int)
 """,
                     hints=["The year is `trade_date[:4]`.", "The month is `trade_date[5:7]`: position 4 is the hyphen.", "Wrap each slice in `int()`."]),
         ]),
-        concept("chars", "Classifying characters", """
-These methods test what kind of characters a string contains. Each returns `True` or `False`.
-
-```
-"A".isupper()     # True   upper-case letter
-"a".islower()     # True   lower-case letter
-"a".isalpha()     # True   a letter
-"5".isdigit()     # True   a digit
-"a5".isalnum()    # True   letters and digits only
-" ".isspace()     # True   whitespace
-```
-
-Combined with a loop over the characters of a string, they let you inspect text one character
-at a time:
-
-```
-for char in "BHP1":
-    if char.isdigit():
-        print(char, "is a digit")
-```
+        # The concept id is older than its title. Progress is stored against it, so it stays.
+        concept("chars", "Module challenge: tidy a data row", """
+Lines of real data often arrive untidy. The steps are usually the same: split the line into
+pieces, clean each piece, convert any numbers, then format the result.
 """, [
-            problem("digits", "Count the digits", """
-Security codes mix letters and digits. Loop through the characters of `code_text` and count
-how many are digits (`n_digits`) and how many are letters (`n_letters`).
-""",
-                    setup='code_text = "AU000000BHP4"',
-                    variants=['code_text = "US-0378331005"'],
-                    solution="n_digits = 0\nn_letters = 0\nfor char in code_text:\n    if char.isdigit():\n        n_digits += 1\n    elif char.isalpha():\n        n_letters += 1",
-                    check="""
-c = given["code_text"]
-expect_var("n_digits", sum(ch.isdigit() for ch in c), int)
-expect_var("n_letters", sum(ch.isalpha() for ch in c), int)
-""",
-                    hints=["`for char in code_text:` visits each character in turn.", "Use `char.isdigit()` and `char.isalpha()` to decide which counter to increase."]),
-            problem("challenge", "Module challenge: tidy a data row", """
+            problem("challenge", "One clean line", """
 `row` is a messy line from a data file, with three fields separated by `|`: a company name, a
 ticker and a price.
 

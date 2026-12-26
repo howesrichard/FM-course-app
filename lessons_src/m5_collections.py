@@ -210,22 +210,6 @@ expect_var("spread", a - b)
 expect_var("mid", (a + b) / 2)
 """,
                     hints=["`symbol, bid, ask = quote` unpacks all three at once.", "The midpoint is the average: `(bid + ask) / 2`."]),
-            problem("immutable", "You can't change a tuple", """
-Run this code and read the error: it tries to change the price inside a tuple.
-
-Fix it by leaving `stock_info` alone and instead creating a **new tuple** called `updated_info`
-with the same symbol and company name, taken from `stock_info`, and the price `151.0`.
-""",
-                    setup='stock_info = ("AAPL", "Apple Inc.", 150.75)',
-                    variants=['stock_info = ("WES", "Wesfarmers", 62.0)'],
-                    starter="stock_info[2] = 151.0",
-                    solution="updated_info = (stock_info[0], stock_info[1], 151.0)",
-                    check="""
-g = given["stock_info"]
-expect(ns.get("stock_info") == g, "Leave `stock_info` as it was.")
-expect_var("updated_info", (g[0], g[1], 151.0), tuple)
-""",
-                    hints=["Delete the line that causes the error.", "Build a new tuple in round brackets: `(stock_info[0], stock_info[1], 151.0)`."]),
         ]),
         concept("dicts", "Dictionaries", """
 A **dictionary** (`dict`) stores **key: value** pairs inside curly brackets. Instead of looking
@@ -336,7 +320,8 @@ expect_var("top_price", d[best])
 `trades` is a list of `(symbol, quantity)` tuples; a symbol can appear more than once. Build
 a dictionary called `holdings` that maps each symbol to the total quantity traded in it.
 
-Use `.get(symbol, 0)` so that the first trade in a symbol starts from zero. Do not use `if`.
+`.get(symbol, 0)` suits this well, because the first trade in a symbol then starts from zero
+without an `if`. Any correct method passes.
 """,
                     setup='trades = [("BHP", 100), ("CBA", 40), ("BHP", 50), ("WES", 30), ("CBA", 10)]',
                     variants=['trades = [("CSL", 5), ("CSL", 5), ("CSL", 1)]', 'trades = [("ANZ", 200), ("NAB", 300)]'],
@@ -347,14 +332,12 @@ want = {}
 for s, q in given["trades"]:
     want[s] = want.get(s, 0) + q
 expect_var("holdings", want, dict)
-expect_calls("get", "Use `.get(symbol, 0)` to read the total so far.")
-expect(not uses("If"), "This one can be done without `if`: `.get(symbol, 0)` already covers a symbol you have not seen.")
-expect_uses("For", "Loop over `trades` rather than typing the totals in.")
 """,
                     hints=["Loop with `for symbol, quantity in trades:`.",
                            "The total so far is `holdings.get(symbol, 0)`.",
                            "`holdings[symbol] = holdings.get(symbol, 0) + quantity`"],
-                    wrong=["holdings = {}\nfor symbol, quantity in trades:\n    if symbol in holdings:\n        holdings[symbol] += quantity\n    else:\n        holdings[symbol] = quantity"]),
+                    wrong=["holdings = {}\nfor symbol, quantity in trades:\n    holdings[symbol] = quantity",
+                           'holdings = {"BHP": 150, "CBA": 50, "WES": 30}']),
         ]),
         concept("sets", "Sets", """
 A **set** is an unordered collection of **unique** items, written in curly brackets without
@@ -402,18 +385,6 @@ expect_var("symbols_traded", set(given["trades"]), set)
 expect_var("n_symbols", len(set(given["trades"])), int)
 """,
                     hints=["`set(trades)` builds a set from the list.", "`len(...)` counts the items in a set."]),
-            problem("unique", "All the symbols", """
-Two trading desks (teams of traders) each give you a list of the symbols they hold, with
-repeats. Create `all_symbols`,
-a set of every different symbol across both lists.
-""",
-                    setup='list1 = ["AAPL", "GOOGL", "MSFT", "AAPL"]\nlist2 = ["AMZN", "GOOGL", "TSLA", "MSFT"]',
-                    variants=['list1 = ["BHP"]\nlist2 = ["BHP", "RIO", "RIO"]'],
-                    solution="all_symbols = set(list1).union(set(list2))",
-                    check="""
-expect_var("all_symbols", set(given["list1"]) | set(given["list2"]), set)
-""",
-                    hints=["Convert each list with `set(...)`.", "`set(list1).union(set(list2))`"]),
             problem("overlap", "Compare two portfolios", """
 `fund_a` and `fund_b` are sets of the symbols held by two funds. Create:
 
@@ -434,7 +405,7 @@ expect_var("n_total", len(a | b), int)
         ]),
         concept("comprehensions", "List comprehensions", """
 A **list comprehension** builds a new list from an existing collection in a single line.
-Compare the loop you wrote earlier with the comprehension that does the same job:
+Compare this loop with the comprehension that does the same job:
 
 ```
 returns_pct = []

@@ -138,18 +138,16 @@ Day-to-day work with git is one short loop:
 
 In `git diff`, lines starting with `-` (red) were removed and lines starting with `+` (green)
 were added. The first few lines (`diff --git`, `---`, `+++`) just name the file and its old
-and new versions. A line like `@@ -1,3 +1,5 @@` marks where in the file a change is: the old
-version's lines 1 to 3 (3 lines from line 1) became the new version's lines 1 to 5. The
-unchanged lines shown around a change are there for context. A file changed in several
-places has several of these sections.
+and new versions. A line starting with `@@` marks where in the file a change is, and the
+unchanged lines around it are there for context.
 
 `git diff` shows changes you have **not yet staged**; once staged, see them with
 `git diff --staged`.
 
 To edit a file here, click it in the Files panel. Your edits are saved automatically.
 
-Commit small and often. A commit that does one thing, with a message that says what, is easy
-to understand and easy to undo.
+It is good practice to commit small and often. A commit that does one thing, with a message
+that says what, is easy to understand and easy to undo.
 """, [
             task("edit", "Edit, review, commit", """
 Open `README.md` in the editor and add this line at the end:
@@ -418,20 +416,6 @@ headings, each on its own line, and complete the merge.
                  hints=["`git merge risk-docs` reports the conflict. Then open `README.md` in the editor.",
                         "Delete the three marker lines (`<<<<<<<`, `=======`, `>>>>>>>`), leaving both headings.",
                         "`git add README.md`, then `git commit -m \"Merge risk-docs\"`."]),
-            task("abort", "Back out of a merge", """
-Merge the branch `experiment` into `main`. It conflicts, and you decide you don't want this
-merge after all.
-
-Abort the merge, leaving `main` exactly as it was.
-""",
-                 setup=repo(*FIRST, *SECOND, "git switch -c experiment",
-                            *commit("Try percentage returns", returns__py=RETURNS.replace("/ start", "/ start * 100")), "git switch main",
-                            *commit("Round returns", returns__py=RETURNS.replace("(end - start) / start", "round((end - start) / start, 4)"))),
-                 cwd=f"~/{P}", repo=f"~/{P}",
-                 checks=[["ran", r"^git\s+merge\s+--abort$", "aborted a merge with `git merge --abort`"], ["not_merged", "experiment"],
-                         ["no_markers", f"~/{P}/returns.py"], ["clean"]],
-                 solution=[["fail", "git merge experiment"], "git merge --abort"],
-                 hints=["First `git merge experiment`, and look at `returns.py` and `git status`.", "Then `git merge --abort`."]),
         ]),
         concept("remote", "Working with a remote", """
 So far everything has happened in one repository on your own machine. A **remote** is another
@@ -516,7 +500,8 @@ git push -u origin main           push; -u remembers the link, so plain "git pus
                  hints=["`git remote add origin https://github.com/finma/portfolio-tools.git`", "`git push -u origin main`"]),
         ]),
         concept("challenge", "Module challenge: the feature-branch workflow", """
-This is the workflow you will use throughout the course, start to finish:
+This is the whole path of a change, from a new branch to GitHub, as you might do it on a
+project of your own:
 
 1. create a branch for your change
 2. commit your work on the branch
@@ -525,9 +510,10 @@ This is the workflow you will use throughout the course, start to finish:
 5. push `main` to GitHub
 6. delete the branch
 
-On a real team, steps 3 to 5 usually happen on GitHub through a **pull request**, where a
-teammate reviews your branch before it is merged. Pull requests need the real GitHub, so they
-are left for Day 1 of the course, where you will open one and review a teammate's.
+In a team, steps 3 to 5 usually happen on GitHub instead. You push your branch and open a
+**pull request**, a teammate reviews it, and it is merged into `main` there. That is how you will
+share work in this course, rather than pushing to `main` yourself. Pull requests need the real
+GitHub, so they are left for Day 1, where you will open one and review a teammate's.
 """, [
             task("workflow", "From branch to GitHub", """
 You have a clone of `portfolio-tools`. Meanwhile, Priya has pushed a new commit to GitHub.

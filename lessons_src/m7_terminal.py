@@ -414,7 +414,7 @@ Starting from your home folder, organise a new project using everything from thi
                          ["cwd", "~/valuation"], ["ran_python", "~/valuation/average_price.py"]],
                  solution=["mkdir valuation", "mkdir valuation/data valuation/scripts", "cp finma/data/prices.csv valuation/data",
                            "mv finma/average_price.py valuation", "rm -r finma/scratch", "cd valuation", "python average_price.py"],
-                 hints=["Work through the steps in order, pressing Check to see what is still missing.",
+                 hints=["Work through the steps in order, pressing **Check answer** to see what is still missing.",
                         "`cp finma/data/prices.csv valuation/data` copies the file into the folder.",
                         "`mv finma/average_price.py valuation`, then `rm -r finma/scratch`.",
                         "`cd valuation`, then `python average_price.py`."]),

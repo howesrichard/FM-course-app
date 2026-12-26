@@ -271,33 +271,6 @@ expect_var("years", n, int)
                     hints=["Start with `balance = principal` and `years = 0`.",
                            "Keep looping `while balance < 2 * principal:`.",
                            "Each time round, grow the balance and add 1 to `years`."]),
-            problem("drawdown", "How long will the money last?", """
-A retiree has `savings` and withdraws `withdrawal` at the end of each year, after the savings
-have earned `rate` interest for that year.
-
-Use a `while` loop to count how many full withdrawals can be made before the savings can no
-longer cover one. Store the count in `n_withdrawals`.
-
-The order matters: each year the interest is added first, and only then is the withdrawal
-tested and made. With the values shown, the savings grow to `104000.0` in the first year, the
-`15000.0` is withdrawn, and `89000.0` is left to earn the second year's interest.
-""",
-                    setup="savings = 100000.0\nrate = 0.04\nwithdrawal = 15000.0",
-                    variants=["savings = 1000.0\nrate = 0.0\nwithdrawal = 300.0", "savings = 50.0\nrate = 0.1\nwithdrawal = 100.0",
-                              "savings = 95.0\nrate = 0.1\nwithdrawal = 100.0"],
-                    solution="n_withdrawals = 0\nsavings = savings * (1 + rate)\nwhile savings >= withdrawal:\n"
-                             "    savings -= withdrawal\n    n_withdrawals += 1\n    savings = savings * (1 + rate)",
-                    check="""
-expect_uses("While", "Use a `while` loop.")
-s, n = given["savings"] * (1 + given["rate"]), 0
-while s >= given["withdrawal"]:
-    s = (s - given["withdrawal"]) * (1 + given["rate"])
-    n += 1
-expect_var("n_withdrawals", n, int)
-""",
-                    hints=["Each year: add interest first, then withdraw if there is enough.",
-                           "One approach: add the first year's interest before the loop, then loop `while savings >= withdrawal:`, "
-                           "withdrawing, counting, and adding the next year's interest."]),
         ]),
         concept("nested", "Combining loops and conditions", """
 Control structures can be placed inside one another. Putting an `if` inside a `for` loop lets

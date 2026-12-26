@@ -12,17 +12,17 @@ students can start either at any time. The suggested order is Python first.
 |---|---|---|---|
 | Python basics | 0. Getting started | 4 | 7 |
 | | 1. Running Python | 3 | 5 |
-| | 2. Data types | 8 | 17 |
-| | 3. Control structures | 6 | 11 |
-| | 4. Working with strings | 8 | 15 |
-| | 5. Lists, tuples, dictionaries and sets | 7 | 20 |
-| | 6. Functions | 9 | 13 |
+| | 2. Data types | 8 | 15 |
+| | 3. Control structures | 6 | 10 |
+| | 4. Working with strings | 8 | 13 |
+| | 5. Lists, tuples, dictionaries and sets | 7 | 18 |
+| | 6. Functions | 7 | 10 |
 | Terminal and Git | 7. The terminal | 9 | 22 |
-| | 8. Git | 11 | 20 |
+| | 8. Git | 11 | 19 |
 
 The app is the **pre-work** for the course and stands alone. A student needs only its address
 and a browser: no GitHub account, no repository, no notebook. Day 1 of the course assumes it
-is done, checks it in the first half hour and does not teach it again. Each module's first
+is done, checks it early in the day and does not teach it again. Each module's first
 page says what Day 1 builds on it. A longer written version of the Python modules is kept in
 the course repository's `day1_intro/reference/` folder for anyone who wants to read around a topic; the app
 never sends a student there.

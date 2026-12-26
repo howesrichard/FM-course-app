@@ -1,7 +1,7 @@
 from _dsl import module, concept, problem
 
 MODULE = module(
-    "types", "Data types", "every calculation in class uses these types. They are checked in the first half hour and not taught again.",
+    "types", "Data types", "every calculation in class uses these types. They are checked early on Day 1 and not taught again.",
     """
 Python stores different kinds of information in different **data types**. This module covers the
 simple ones: whole numbers, decimal numbers, text and true/false values, together with the
@@ -82,10 +82,8 @@ Dividing with `/` always gives a float, even when the answer is whole: `10 / 2` 
 You can convert between types with `int()` and `float()`; `int(7.9)` is `7` (it chops, it
 does not round). There is more on conversion later in this module.
 
-Floats are stored in binary, so some decimal results come out a hair off: `0.1 + 0.2` prints
-`0.30000000000000004`. That is normal, not a mistake in your code. Every language has it, and
-Excel just hides it. Round when you display a number, with `round(x, 2)`, or with the
-formatting you'll meet in the strings module.
+A float can come out a hair off (`0.1 + 0.2` prints `0.30000000000000004`), which is normal:
+round it when you display it, for example with `round(x, 2)`.
 
 Don't put commas or dollar signs in numbers: write `1500000`, or `1_500_000` if you want it readable.
 """, [
@@ -264,18 +262,17 @@ expect_var("odd_lot", given["shares"] % given["lot_size"], int)
             problem("augment", "Update the cash balance", """
 A dividend of `dividend` arrives in the account and a brokerage fee of `fee` is charged.
 
-Update `cash` using **augmented assignment**: add the dividend, then subtract the fee, as two
-separate statements.
+Update `cash`: add the dividend, then subtract the fee. The shorthand `+=` and `-=` suits this
+well, but any correct method passes.
 """,
                     setup="cash = 10000.0\ndividend = 325.5\nfee = 19.95",
                     variants=["cash = 500.0\ndividend = 12.0\nfee = 9.5"],
                     solution="cash += dividend\ncash -= fee",
                     check="""
-expect_uses("AugAssign", "Use augmented assignment (`+=` and `-=`) rather than writing `cash = cash + ...`.")
 expect_var("cash", given["cash"] + given["dividend"] - given["fee"])
 """,
                     hints=["`cash += dividend` adds the dividend to `cash` and stores the result back in `cash`.", "Then `cash -= fee`."],
-                    wrong=["cash = cash + dividend - fee"]),
+                    wrong=["cash += dividend", "cash = 10305.55"]),
         ]),
         concept("conversion", "Type conversion and type()", """
 Every value has a type, and `type()` tells you which:
@@ -286,9 +283,6 @@ print(type(123.45))      # <class 'float'>
 print(type("AAPL"))      # <class 'str'>
 print(type(True))        # <class 'bool'>
 ```
-
-A type can be compared like any other value: `type(value) == str` is `True` when `value` is a
-string. Note that `str` has no quotes here: `"str"` would be a three-letter word, not the type.
 
 Python will not silently mix text and numbers. `"Shares: " + 1500` is a `TypeError`, and so
 is `"150" + 5`. You convert explicitly, with a function named after the type you want:
@@ -335,22 +329,6 @@ expect_var("label", f"{given['symbol']}: {given['shares']} shares", str)
 expect_calls("str", "Convert the number with `str(shares)` before joining it to the text.")
 """,
                     hints=["Only the number needs converting: `str(shares)`.", 'Then join the pieces with `+`: `symbol + ": " + str(shares) + " shares"`.']),
-            problem("which", "What type is it?", """
-Depending on where it came from, the given `value` could be an integer, a float or text.
-
-Create `kind` holding the type of `value`, found with `type()`, and `is_text`, a boolean that is
-`True` only if `value` is a string.
-""",
-                    setup="value = 1500",
-                    variants=["value = 123.45", 'value = "1500"'],
-                    solution="kind = type(value)\nis_text = kind == str",
-                    check="""
-expect_var("kind", type(given["value"]))
-expect_var("is_text", isinstance(given["value"], str), bool)
-expect_calls("type", "Use `type(value)` to find the type.")
-""",
-                    hints=["`type(value)` gives the type itself, which you can store in a variable.", "Compare it with the type you want: `kind == str`."],
-                    wrong=["kind = int\nis_text = False"]),
         ]),
         concept("builtins", "Built-in functions: round, abs, min, max and len", """
 Python comes with a set of **built-in functions** that are always available. You have already
@@ -368,12 +346,7 @@ print(max(150.75, 149.5, 155.0))    # 155.0
 print(len("AAPL"))                  # 4
 ```
 
-One surprise: Python rounds a half to the **even** neighbour, so `round(2.5)` is `2` and
-`round(3.5)` is `4`, where Excel would give 3 and 4. This is called round-half-to-even (or
-banker's rounding); over many numbers it avoids a bias upwards. And because floats are stored
-in binary, `round(2.675, 2)` gives `2.67`, not `2.68`: the stored value is a hair below 2.675.
-Neither matters for everyday work, but it is worth knowing when a figure comes out a cent
-different from a spreadsheet.
+Python rounds an exact half to the nearest even number, so `round(2.5)` is `2` where Excel gives 3.
 """, [
             problem("pnl", "Profit or loss", """
 You bought `shares` shares at `buy_price` and sold them at `sell_price`.
@@ -412,23 +385,6 @@ expect_var("day_range", max(ps) - min(ps))
 """,
                     hints=["`max(a, b, c)` takes any number of values separated by commas.", "`day_range = highest - lowest`"],
                     wrong=["highest = 153.3\nlowest = 149.5\nday_range = highest - lowest"]),
-            problem("whole", "Whole dollars", """
-Create `dollars`, the given `amount` rounded to the nearest whole dollar with `round()`, and
-`symbol_length`, the number of characters in the given `symbol`.
-
-Check answer also tests your code with `amount = 1251.5` and `amount = 1250.4`. Remember that
-Python rounds a half to the even neighbour, so `round(1250.5)` is 1250 but `round(1251.5)` is
-1252. To see it yourself, press Run with a line such as `print(round(1251.5))`.
-""",
-                    setup='amount = 1250.5\nsymbol = "AAPL"',
-                    variants=['amount = 1251.5\nsymbol = "BHP"', 'amount = 1250.4\nsymbol = "GOOGL"'],
-                    solution="dollars = round(amount)\nsymbol_length = len(symbol)",
-                    check="""
-expect_var("dollars", round(given["amount"]), int)
-expect_var("symbol_length", len(given["symbol"]), int)
-""",
-                    hints=["`round(amount)` with no second argument rounds to a whole number.", "`len(symbol)` counts the characters."],
-                    wrong=["dollars = int(amount)\nsymbol_length = len(symbol)"]),
         ]),
         concept("challenge", "Module challenge: describe a trade", """
 Time to put the data types together. Remember that `type(x)` tells you the type of anything
@@ -462,7 +418,7 @@ expect_calls("str", "Build `summary` from the variables, converting `quantity` w
 expect_var("summary", "CBA x 250", str)
 expect_printed_number(round(250 * 110.4, 2))
 """,
-                    hints=["Work through the list one line at a time, pressing Check to see which variable to fix next.",
+                    hints=["Work through the list one line at a time, pressing **Check answer** to see which variable to fix next.",
                            "`value = round(quantity * price, 2)`",
                            '`summary = symbol + " x " + str(quantity)`'],
                     wrong=['symbol = "CBA"\nquantity = 250\nprice = 110.4\nis_buy = True\nvalue = round(quantity * price, 2)\n'

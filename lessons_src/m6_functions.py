@@ -15,7 +15,7 @@ MODULE = module(
     """
 A **function** is a reusable block of code that performs one task. Functions let you write a
 calculation once, give it a name, and use it wherever you need it. Financial models are built
-out of them: in this module you will write functions to value a bond and price an option.
+out of them: in this module you will write one to value a bond, and use one that prices an option.
 """,
     [
         concept("define", "Defining and calling functions", """
@@ -37,7 +37,7 @@ print("The square of 5 is:", result)
 When you call `square(5)`, the **argument** `5` is assigned to the parameter `x`, the body
 runs, and the call is replaced by the returned value, `25`.
 
-In this module, **Check** calls your functions with a range of different inputs, so make sure
+In this module, **Check answer** calls your functions with a range of different inputs, so make sure
 they use their parameters rather than fixed numbers.
 """, [
             problem("return", "A return calculator", """
@@ -90,8 +90,8 @@ a = square_printed(5)     # displays 25, but a is None
 b = square_returned(5)    # displays nothing, and b is 25
 ```
 
-A function with no `return` gives back `None`. In a model, functions should almost always
-**return** their results, leaving the caller to decide what to print.
+A function with no `return` gives back `None`. In a model it is good practice for a
+function to **return** its result, leaving the caller to decide what to print.
 
 (The next problem uses `round(x, 4)`, which rounds a number to 4 decimal places.)
 """, [
@@ -205,34 +205,6 @@ expect_call("market_message", ("LSE", "closed"), "The LSE is closed.")
 """,
                     hints=["Give both parameters defaults in the `def` line.", 'Return an f-string: `f"The {market} is {status}."`']),
         ]),
-        concept("args", "Any number of arguments", """
-Putting a `*` before a parameter name lets a function accept any number of arguments. Inside
-the function they arrive as a tuple, conventionally called `args`.
-
-```
-def calculate_sum(*args):
-    return sum(args)
-
-calculate_sum(10, 20)             # 30
-calculate_sum(5, 15, 25, 35)      # 80
-```
-
-You can loop over `args`, take its `len()`, or pass it to `sum()`, `min()` and `max()`, just
-like any other tuple. (There is a matching `**kwargs` for arguments passed by name, which you
-will see in library code; you don't need it here.)
-""", [
-            problem("average", "Average of any number of returns", """
-Define `average_return(*returns)` that accepts any number of returns and gives back their
-arithmetic mean. For example, `average_return(0.1, 0.2)` should return `0.15`.
-""",
-                    solution="def average_return(*returns):\n    return sum(returns) / len(returns)",
-                    check="""
-expect_call("average_return", (0.1, 0.2), 0.15)
-expect_call("average_return", (0.05, -0.02, 0.03, 0.10), 0.04)
-expect_call("average_return", (0.07,), 0.07)
-""",
-                    hints=["The `def` line is `def average_return(*returns):`.", "Inside, `returns` is a tuple: use `sum(returns) / len(returns)`."]),
-        ]),
         concept("multiple", "Returning more than one value", """
 A function can return several values by separating them with commas. They come back as a
 tuple, which the caller can unpack:
@@ -247,18 +219,11 @@ low, high = min_and_max([3, 9, 4])
 The Black-Scholes model does this. It is the standard formula for pricing an
 **option**: a contract giving the right to buy a share (a *call*) at a fixed *strike* price on
 a future date. The model gives the option's price and its **delta**, how much that price moves
-when the share price moves by $1. You don't need to follow the maths to write the function:
-treat the formula as a recipe. In Python it is:
+when the share price moves by $1. You don't need to follow the maths to use the function:
+treat the formula as a recipe. The function is written for you in the second problem below.
 
-```
-d1 = (math.log(S / K) + (r + sigma ** 2 / 2) * T) / (sigma * math.sqrt(T))
-d2 = d1 - sigma * math.sqrt(T)
-price = S * norm.cdf(d1) - K * math.exp(-r * T) * norm.cdf(d2)
-delta = norm.cdf(d1)
-```
-
-`norm.cdf(x)` is the cumulative standard normal distribution, written `N(x)` in textbooks: the
-probability that a standard normal variable is below `x`. The pieces come from two libraries:
+Inside it, `norm.cdf(x)` is the cumulative standard normal distribution, written `N(x)` in
+textbooks: the probability that a standard normal variable is below `x`. The pieces come from two libraries:
 
 ```
 import math
@@ -274,14 +239,14 @@ This `from ... import ...` form brings one name out of a library, so you write `
 rather than `scipy.stats.norm.cdf`. `norm.cdf` gives back a numpy number, which prints as
 `np.float64(0.7279)`; it behaves like an ordinary float.
 
-The formula rests on assumptions, and it is only as good as they are. As written here it is
+The formula rests on assumptions, and it is only as good as they are. As written below it is
 for a **European** call (one that can be exercised only on the final date) on a share that
 pays **no dividends** before then. The volatility `sigma` and the rate `r` are **constant** and
 quoted per year, and the rate is **continuously compounded**, which is why the strike is
 discounted with `math.exp(-r * T)`. Day 1 of the course goes through these, and Day 6 shows
 what happens when they do not hold.
 
-`scipy` is a large library, so the first time you run code that imports it the app takes a
+`scipy` is a large library, so the first time you run the Black-Scholes problem the app takes a
 little while to download it.
 """, [
             problem("range", "Low, high and range", """
@@ -294,54 +259,69 @@ expect_call("price_summary", ([150.75, 153.3, 149.5, 155.0],), (149.5, 155.0, 5.
 expect_call("price_summary", ([10.0, 4.0, 7.0],), (4.0, 10.0, 6.0))
 """,
                     hints=["`min(prices)` and `max(prices)` do the searching for you.", "Return all three, separated by commas."]),
-            problem("bs", "Black-Scholes call price and delta (a stretch)", """
-This one has more finance in it than the rest of the module. The formula is given above, so
-copy it in and put your attention on the function: its parameters, returning two values, and
-unpacking them.
-
-Define `black_scholes_call(S, K, T, r, sigma)` that returns two values: the price of a call
-option and its delta, using the formulas above.
+            problem("bs", "Black-Scholes: what moves a call?", """
+The function `black_scholes_call(S, K, T, r, sigma)` is given. It returns two values: the price
+of a call option and its delta.
 
 - `S` current share price, `K` strike price
 - `T` time to maturity in years, `r` risk-free rate, `sigma` volatility
 
-Then price a call with `S = 100`, `K = 95`, `T = 1`, `r = 0.05` and `sigma = 0.2`, unpacking
-the results into `call_price` and `delta`.
+The starting code prices a call with the share at 100 and the strike at 95.
+
+1. **Predict first**, before you run anything. If volatility rises, do the price and the delta
+   of this call go up or down? And if the share price rises? Put `"up"` or `"down"` in each of
+   the four answers.
+2. **Then check.** Price the same call with `sigma` at `0.3`, unpacking the results into
+   `vol_price` and `vol_delta`. Go back to a `sigma` of `0.2` and price it with `S` at `110`,
+   unpacking into `share_price` and `share_delta`. Print them, compare them with the starting
+   call, and correct any answer you got wrong.
+
+One of the four surprises most people. The last hint explains all of them.
 """,
-                    starter="import math\nfrom scipy.stats import norm\n\n",
-                    solution="import math\nfrom scipy.stats import norm\n\ndef black_scholes_call(S, K, T, r, sigma):\n"
-                             "    d1 = (math.log(S / K) + (r + sigma**2 / 2) * T) / (sigma * math.sqrt(T))\n    d2 = d1 - sigma * math.sqrt(T)\n"
-                             "    call_price = S * norm.cdf(d1) - K * math.exp(-r * T) * norm.cdf(d2)\n    delta = norm.cdf(d1)\n    return call_price, delta\n\n"
-                             "call_price, delta = black_scholes_call(100, 95, 1, 0.05, 0.2)",
+                    setup="import math\nfrom scipy.stats import norm\n\ndef black_scholes_call(S, K, T, r, sigma):\n"
+                          "    d1 = (math.log(S / K) + (r + sigma ** 2 / 2) * T) / (sigma * math.sqrt(T))\n    d2 = d1 - sigma * math.sqrt(T)\n"
+                          "    price = S * norm.cdf(d1) - K * math.exp(-r * T) * norm.cdf(d2)\n    delta = norm.cdf(d1)\n    return price, delta",
+                    starter='# 1. Predict: "up" or "down"\nprice_if_vol_rises = ""\ndelta_if_vol_rises = ""\n'
+                            'price_if_share_rises = ""\ndelta_if_share_rises = ""\n\n'
+                            '# 2. Check: the starting call, then your two calls below it\n'
+                            'call_price, delta = black_scholes_call(100, 95, 1, 0.05, 0.2)\n'
+                            'print(f"Start: price {call_price:.2f}, delta {delta:.3f}")\n',
+                    solution='price_if_vol_rises = "up"\ndelta_if_vol_rises = "down"\n'
+                             'price_if_share_rises = "up"\ndelta_if_share_rises = "up"\n\n'
+                             'call_price, delta = black_scholes_call(100, 95, 1, 0.05, 0.2)\n'
+                             'print(f"Start: price {call_price:.2f}, delta {delta:.3f}")\n\n'
+                             'vol_price, vol_delta = black_scholes_call(100, 95, 1, 0.05, 0.3)\n'
+                             'print(f"Volatility 0.3: price {vol_price:.2f}, delta {vol_delta:.3f}")\n\n'
+                             'share_price, share_delta = black_scholes_call(110, 95, 1, 0.05, 0.2)\n'
+                             'print(f"Share at 110: price {share_price:.2f}, delta {share_delta:.3f}")',
                     check="""
-from statistics import NormalDist
-N = NormalDist().cdf
-def bs(S, K, T, r, sigma):
-    d1 = (math.log(S / K) + (r + sigma ** 2 / 2) * T) / (sigma * math.sqrt(T))
-    d2 = d1 - sigma * math.sqrt(T)
-    return S * N(d1) - K * math.exp(-r * T) * N(d2), N(d1)
-for args in [(100, 95, 1, 0.05, 0.2), (50, 60, 0.5, 0.03, 0.35), (120.0, 100.0, 2, 0.0, 0.25)]:
-    got = call("black_scholes_call", *args)
-    expect(isinstance(got, tuple) and len(got) == 2,
-           "`black_scholes_call` should return two values: the call price and the delta.")
-    price, delta = bs(*args)
-    label = ", ".join(str(a) for a in args)
-    expect(approx(float(got[0]), price, 1e-5), f"The call price for `black_scholes_call({label})` should be about {price:.4f}, but yours is {float(got[0]):.4f}.")
-    expect(approx(float(got[1]), delta, 1e-5), f"The delta for `black_scholes_call({label})` should be about {delta:.4f}, but yours is {float(got[1]):.4f}.")
-price, delta = bs(100, 95, 1, 0.05, 0.2)
-cp = var("call_price")
-expect(not isinstance(cp, tuple), "`call_price` holds both returned values, as a tuple. Unpack them into two names: "
-                                  "`call_price, delta = black_scholes_call(...)`.")
-expect(isinstance(cp, (int, float)) or hasattr(cp, "__float__"), f"`call_price` should be a number, but it is {type(cp).__name__}.")
-expect(approx(float(cp), price, 1e-5), "`call_price` doesn't hold the price of the option described.")
-d = var("delta")
-expect(isinstance(d, (int, float)) or hasattr(d, "__float__"), f"`delta` should be a number, but it is {type(d).__name__}.")
-expect(approx(float(d), delta, 1e-5), "`delta` doesn't hold the delta of the option described.")
+bs = given["black_scholes_call"]
+start = bs(100, 95, 1, 0.05, 0.2)
+cases = [("vol", bs(100, 95, 1, 0.05, 0.3), "`sigma` at `0.3` and everything else as in the starting call"),
+         ("share", bs(110, 95, 1, 0.05, 0.2), "`S` at `110` and everything else as in the starting call")]
+for name, want, change in cases:
+    for i, part in enumerate(("price", "delta")):
+        got = var(f"{name}_{part}")
+        expect(not isinstance(got, tuple), f"`{name}_{part}` holds both returned values, as a tuple. Unpack them into two names: "
+                                           f"`{name}_price, {name}_delta = black_scholes_call(...)`.")
+        expect(hasattr(got, "__float__") and approx(float(got), float(want[i]), 1e-5),
+               f"`{name}_{part}` doesn't hold the {part} of the call with {change}.")
+for name, want, change in cases:
+    for i, part in enumerate(("price", "delta")):
+        answer = var(f"{part}_if_{name}_rises", str).strip().lower()
+        expect(answer in ("up", "down"), f'Set `{part}_if_{name}_rises` to `"up"` or `"down"`.')
+        expect(answer == ("up" if want[i] > start[i] else "down"),
+               f"`{part}_if_{name}_rises` doesn't match the numbers. Print `{name}_{part}` and compare it with the {part} of the starting call.")
 """,
-                    hints=["Work out `d1` first, then `d2 = d1 - sigma * math.sqrt(T)`.",
-                           "`d1 = (math.log(S / K) + (r + sigma**2 / 2) * T) / (sigma * math.sqrt(T))`",
-                           "Price: `S * norm.cdf(d1) - K * math.exp(-r * T) * norm.cdf(d2)`. Delta: `norm.cdf(d1)`.",
-                           "With the values given, the price is about 13.35 and the delta about 0.73."]),
+                    hints=["The volatility call is `vol_price, vol_delta = black_scholes_call(100, 95, 1, 0.05, 0.3)`. The share price call follows the same pattern.",
+                           "The starting call has a price of about 13.35 and a delta of about 0.73. Compare each new number with those.",
+                           "Why: a call gains from a large rise in the share but can lose no more than its price, so more volatility makes it worth more. "
+                           "This call is already in the money (the share is above the strike), and more volatility makes it less certain to finish there, so its delta falls. "
+                           "For a call with the strike well above the share price, delta would rise instead. "
+                           "A higher share price makes the right to buy at 95 worth more and more likely to be used, so price and delta both rise."],
+                    wrong=['price_if_vol_rises = "up"\ndelta_if_vol_rises = "down"\nprice_if_share_rises = "up"\ndelta_if_share_rises = "up"',
+                           'price_if_vol_rises = "up"\ndelta_if_vol_rises = "up"\nprice_if_share_rises = "up"\ndelta_if_share_rises = "up"\n'
+                           'vol_price, vol_delta = black_scholes_call(100, 95, 1, 0.05, 0.3)\nshare_price, share_delta = black_scholes_call(110, 95, 1, 0.05, 0.2)']),
         ]),
         concept("keywords", "Keyword arguments", """
 So far you have passed arguments by **position**: the first argument goes to the first
@@ -369,90 +349,12 @@ expect_var("payment", given["loan_payment"](500000, 0.06, 30))
                     hints=["Name each argument: `loan_payment(principal=..., annual_rate=..., years=...)`.", "6% is written `0.06`."],
                     wrong=["payment = loan_payment(500000, 0.06, 30)", "payment = loan_payment(principal=500000, annual_rate=6, years=30)"]),
         ]),
-        concept("builtins", "Useful built-in functions", """
-Python comes with a set of **built-in functions** that are always available, with no import:
-
-```
-values = [25, 65, 890, 15]
-
-max(values)            # 890
-min(values)            # 15
-sum(values)            # 995
-len(values)            # 4
-abs(-100)              # 100     absolute value
-round(55.5)            # 56
-round(35.56789, 3)     # 35.568  rounded to 3 decimal places
-pow(10, 3)             # 1000    same as 10 ** 3
-```
-
-Before writing a loop, it is worth asking whether a built-in already does the job.
+        # The concept id is older than its title. Progress is stored against it, so it stays.
+        concept("isinstance", "Module challenge: a portfolio report", """
+One function can call another, which is how larger models are assembled from small, tested
+parts. Here one small function values a position, and a second uses it for a whole portfolio.
 """, [
-            problem("stats", "Summarise a year of returns", """
-Define `summarise(returns)` that takes a list of monthly returns and returns a **dictionary**
-with these keys:
-
-- `"best"`: the highest return
-- `"worst"`: the lowest return
-- `"mean"`: the average return, rounded to 4 decimal places
-- `"largest_move"`: the biggest return in absolute terms, ignoring its sign (so a list
-  containing `-0.08` and `0.05` gives `0.08`)
-""",
-                    solution='def summarise(returns):\n    largest = 0\n    for r in returns:\n        if abs(r) > largest:\n            largest = abs(r)\n'
-                             '    return {\n        "best": max(returns),\n        "worst": min(returns),\n        "mean": round(sum(returns) / len(returns), 4),\n'
-                             '        "largest_move": largest,\n    }',
-                    check="""
-for rets in ([0.02, -0.08, 0.05, 0.01], [0.031, 0.012, 0.0456], [-0.01, -0.02]):
-    want = {"best": max(rets), "worst": min(rets), "mean": round(sum(rets) / len(rets), 4),
-            "largest_move": max(abs(r) for r in rets)}
-    got = call("summarise", list(rets))
-    expect(isinstance(got, dict), "`summarise` should return a dictionary.")
-    for key in want:
-        expect(key in got, f'The dictionary returned by `summarise` is missing the key `"{key}"`.')
-        expect(approx(got[key], want[key]), f'For the returns {rets}, `"{key}"` should be {want[key]}, but yours is {got[key]!r}.')
-""",
-                    hints=["Build the dictionary in the `return` statement, one key per line.",
-                           "The mean is `round(sum(returns) / len(returns), 4)`.",
-                           "For the largest move, loop over the returns keeping the biggest `abs(r)` seen so far."]),
-        ]),
-        concept("isinstance", "Checking types with isinstance", """
-Functions sometimes receive values they can't handle. `isinstance(value, type)` tests whether
-a value is of a given type, so a function can protect itself:
-
-```
-def distance_from_zero(arg):
-    if isinstance(arg, (int, float)):
-        return abs(arg)
-    print("Not Possible")
-
-distance_from_zero(-10)       # 10
-distance_from_zero("cat")     # prints Not Possible, and returns None
-```
-
-Giving a tuple of types, as in `(int, float)`, tests for any of them.
-
-One function can call another, which is how larger models are assembled from small, tested parts.
-""", [
-            problem("safe", "A defensive return function", """
-Define `safe_return(start_price, end_price)` that returns the simple return
-`(end − start) / start`, but returns `None` instead of crashing when:
-
-- either argument is not a number (an `int` or a `float`), or
-- the starting price is zero
-""",
-                    solution="def safe_return(start_price, end_price):\n    if not isinstance(start_price, (int, float)) or not isinstance(end_price, (int, float)):\n"
-                             "        return None\n    if start_price == 0:\n        return None\n    return (end_price - start_price) / start_price",
-                    check="""
-expect_call("safe_return", (100, 110), 0.1)
-expect_call("safe_return", (80.0, 60), -0.25)
-expect_call("safe_return", ("100", 110), None)
-expect_call("safe_return", (100, None), None)
-expect_call("safe_return", (0, 110), None)
-""",
-                    hints=["Test both arguments with `isinstance(x, (int, float))`.",
-                           "Return `None` early if either test fails, or if `start_price == 0`.",
-                           "Only then do the division."],
-                    wrong=["def safe_return(start_price, end_price):\n    return (end_price - start_price) / start_price"]),
-            problem("challenge", "Module challenge: a portfolio report", """
+            problem("challenge", "Two functions, one report", """
 Bring it all together. Write two functions.
 
 `position_value(shares, price)` returns the value of one position.
